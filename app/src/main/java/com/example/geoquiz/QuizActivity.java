@@ -38,7 +38,13 @@ public class QuizActivity extends AppCompatActivity {
             return insets;
         });
         mQuestionTextView = (TextView) findViewById(R.id.question_text_view);
-
+        mQuestionTextView.setOnClickListener(new View.OnClickListener() {
+        @Override
+            public void onClick(View v) {
+            mCurrentIndex = (mCurrentIndex + 1) % mQuestionBank.length;
+            updateQuestion();
+        }
+        });
 
 
         mTrueButton = (Button) findViewById(R.id.true_button);
