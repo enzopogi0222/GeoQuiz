@@ -35,6 +35,10 @@ public class QuizActivity extends AppCompatActivity {
     private static final String TAG = "QuizActivity";
     private static final String KEY_INDEX ="index";
 
+    private int mCorrectAnswers = 0;
+    private int mAnsweredQuestions = 0;
+
+    private boolean mQuizCompleted = false;
     @Override
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
@@ -99,18 +103,29 @@ public class QuizActivity extends AppCompatActivity {
     private void updateQuestion() {
         int question = mQuestionBank[mCurrentIndex].getTextResId();
         mQuestionTextView.setText(question);
-        mTrueButton.setEnabled(true);
-        mFalseButton.setEnabled(true);
+
+        boolean currentQuestionAnswered = mQuestionBank[mCurrentIndex].isAnswered();
+        if (!mQuizCompleted && !currentQuestionAnswered){
+            mTrueButton.setEnabled(true);
+            mFalseButton.setEnabled(true);
+        } else {
+            mTrueButton.setEnabled(false);
+            mFalseButton.setEnabled(false);
+        }
     }
 
 
     private void checkAnswer (boolean userPressedTrue) {
+        mQuestionBank[mCurrentIndex].setAnswered(true);
+
         boolean answerIsTrue = mQuestionBank[mCurrentIndex].isAnswerTrue();
+        mAnsweredQuestions++;
 
         int messageResId = 0;
 
         if (userPressedTrue == answerIsTrue) {
             messageResId = R.string.correct_toast;
+            mCorrectAnswers++;
         } else {
             messageResId = R.string.incorrect_toast;
         }
@@ -118,6 +133,17 @@ public class QuizActivity extends AppCompatActivity {
 
         mTrueButton.setEnabled(false);
         mFalseButton.setEnabled(false);
+
+        if (mAnsweredQuestions == mQuestionBank.length) {
+            mQuizCompleted = true;
+            displayScore();
+        }
+    }
+
+    public void displayScore() {
+        double percentage = ((double) mCorrectAnswers / mQuestionBank.length) * 100;
+        String scoreMessage = "Quiz Score: " + String.format("%.2f", percentage) + "%";
+        Toast.makeText(this, scoreMessage, Toast.LENGTH_LONG).show();
     }
 
     @Override
