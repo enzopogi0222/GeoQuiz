@@ -117,6 +117,7 @@ public class QuizActivity extends AppCompatActivity {
 
     private void checkAnswer (boolean userPressedTrue) {
         mQuestionBank[mCurrentIndex].setAnswered(true);
+        updateButtonState();
 
         boolean answerIsTrue = mQuestionBank[mCurrentIndex].isAnswerTrue();
         mAnsweredQuestions++;
@@ -131,8 +132,6 @@ public class QuizActivity extends AppCompatActivity {
         }
         Toast.makeText(this, messageResId, Toast.LENGTH_SHORT).show();
 
-        mTrueButton.setEnabled(false);
-        mFalseButton.setEnabled(false);
 
         if (mAnsweredQuestions == mQuestionBank.length) {
             mQuizCompleted = true;
@@ -140,11 +139,19 @@ public class QuizActivity extends AppCompatActivity {
         }
     }
 
-    public void displayScore() {
+    private void displayScore() {
         double percentage = ((double) mCorrectAnswers / mQuestionBank.length) * 100;
-        String scoreMessage = "Quiz Score: " + String.format("%.2f", percentage) + "%";
+        String scoreMessage = "Quiz Grade: " + String.format("%.2f", percentage) + "%";
         Toast.makeText(this, scoreMessage, Toast.LENGTH_LONG).show();
     }
+
+    private void updateButtonState(){
+        boolean currentQuestionAnswered = mQuestionBank[mCurrentIndex].isAnswered();
+        mTrueButton.setEnabled(!currentQuestionAnswered);
+        mFalseButton.setEnabled(!currentQuestionAnswered);
+    }
+
+
 
     @Override
     public void onStart() {
