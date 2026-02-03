@@ -33,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
             new Question(R.string.question_asia, true),
     };
     private int mCurrentIndex = 0;
-    private boolean mIsCheater;
     private static final String TAG = "QuizActivity";
     private static final String KEY_INDEX = "index";
 
@@ -42,7 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean mQuizCompleted = false;
     private static final int REQUEST_CODE_CHEAT = 0;
 
-    private static final String KEY_IS_CHEATER = "is_cheater";
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         if (savedInstanceState != null) {
             mCurrentIndex = savedInstanceState.getInt(KEY_INDEX, 0);
-            mIsCheater = savedInstanceState.getBoolean(KEY_IS_CHEATER, false);
+
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -100,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 mCurrentIndex = (mCurrentIndex + 1) % mQuestionBank.length;
-                mIsCheater = false;
+
                 updateQuestion();
             }
         });
@@ -140,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
         mAnsweredQuestions++;
 
         int messageResId = 0;
-        if (mIsCheater) {
+        if (mQuestionBank[mCurrentIndex].hasCheatedOn()) {
             messageResId = R.string.judgement_toast;
         } else {
             if (userPressedTrue == answerIsTrue) {
@@ -180,7 +179,11 @@ public class MainActivity extends AppCompatActivity {
             if (data == null) {
                 return;
             }
-            mIsCheater = CheatActivity.wasAnswerShown(data);
+            boolean cheated = CheatActivity.wasAnswerShown(data);
+            if (cheated) {
+                mQuestionBank[mCurrentIndex].setCheatedOn(true);
+            }
+
         }
     }
 
@@ -207,7 +210,6 @@ public class MainActivity extends AppCompatActivity {
         super.onSaveInstanceState(savedInstanceState);
         Log.i(TAG, "onSaveInstanceState");
         savedInstanceState.putInt(KEY_INDEX, mCurrentIndex);
-        savedInstanceState.putBoolean(KEY_IS_CHEATER, mIsCheater);
     }
 
     @Override

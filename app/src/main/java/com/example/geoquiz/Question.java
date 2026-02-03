@@ -5,11 +5,13 @@ public class Question {
     private boolean mAnswerTrue;
 
     private boolean mIsAnswered;
+    private boolean mCheatedOn;
 
     public Question(int textResId, boolean answerTrue) {
         mTextResId = textResId;
         mAnswerTrue = answerTrue;
         mIsAnswered = false;
+        mCheatedOn = false;
     }
     public boolean isAnswered() {
         return mIsAnswered;
@@ -33,5 +35,13 @@ public class Question {
 
     public void setAnswerTrue(boolean answerTrue) {
         mAnswerTrue = answerTrue;
+    }
+
+    public boolean hasCheatedOn() {
+        return mCheatedOn;
+    }
+
+    public void setCheatedOn(boolean cheatedOn) {
+        mCheatedOn = cheatedOn;
     }
 }
