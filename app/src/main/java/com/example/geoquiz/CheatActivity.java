@@ -1,5 +1,6 @@
 package com.example.geoquiz;
 
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -18,8 +19,9 @@ public class CheatActivity extends AppCompatActivity {
             "com.example.geoquiz.answer_is_true";
     private static final String EXTRA_ANSWER_SHOWN =
             "com.example.geoquiz.answer_shown";
+    private static final String KEY_INDEX = "index";
     private boolean mAnswerIsTrue;
-
+    private boolean mIsAnswerShown;
     private TextView mAnswerTextView;
     private Button mShowAnswerButton;
 
@@ -30,6 +32,12 @@ public class CheatActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null){
+            mIsAnswerShown = savedInstanceState.getBoolean(KEY_INDEX, false);
+            if (mIsAnswerShown){
+                setAnswerShownResult(true);
+            }
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_cheat);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -51,6 +59,7 @@ public class CheatActivity extends AppCompatActivity {
                 } else {
                     mAnswerTextView.setText(R.string.false_button);
                 }
+                mIsAnswerShown = true;
                 setAnswerShownResult(true);
             }
         });
@@ -65,5 +74,9 @@ public class CheatActivity extends AppCompatActivity {
         Intent data = new Intent();
         data.putExtra(EXTRA_ANSWER_SHOWN, isAnswerShown);
         setResult(RESULT_OK, data);
+    }
+    protected void onSaveInstanceState(Bundle outState){
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_INDEX, mIsAnswerShown);
     }
 }
