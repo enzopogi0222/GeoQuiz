@@ -19,7 +19,7 @@ public class CheatActivity extends AppCompatActivity {
             "com.example.geoquiz.answer_is_true";
     private static final String EXTRA_ANSWER_SHOWN =
             "com.example.geoquiz.answer_shown";
-    private static final String KEY_INDEX = "index";
+    private static final String KEY_ANSWER_WAS_SHOWN = "com.example.geoquiz.answer_was_shown";
     private boolean mAnswerIsTrue;
     private boolean mIsAnswerShown;
     private TextView mAnswerTextView;
@@ -32,12 +32,6 @@ public class CheatActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null){
-            mIsAnswerShown = savedInstanceState.getBoolean(KEY_INDEX, false);
-            if (mIsAnswerShown){
-                setAnswerShownResult(true);
-            }
-        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_cheat);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -51,6 +45,18 @@ public class CheatActivity extends AppCompatActivity {
         mAnswerTextView = (TextView) findViewById(R.id.answer_text_view);
         mShowAnswerButton = (Button) findViewById(R.id.show_answer_button);
 
+        if (savedInstanceState != null) {
+            mIsAnswerShown = savedInstanceState.getBoolean(KEY_ANSWER_WAS_SHOWN, false);
+            if (mIsAnswerShown) {
+                if (mAnswerIsTrue) {
+                    mAnswerTextView.setText(R.string.true_button);
+                } else {
+                    mAnswerTextView.setText(R.string.false_button);
+                }
+                setAnswerShownResult(true);
+            }
+        }
+
         mShowAnswerButton.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v){
@@ -61,6 +67,8 @@ public class CheatActivity extends AppCompatActivity {
                 }
                 mIsAnswerShown = true;
                 setAnswerShownResult(true);
+
+
             }
         });
     }
@@ -75,8 +83,9 @@ public class CheatActivity extends AppCompatActivity {
         data.putExtra(EXTRA_ANSWER_SHOWN, isAnswerShown);
         setResult(RESULT_OK, data);
     }
+    @Override
     protected void onSaveInstanceState(Bundle outState){
         super.onSaveInstanceState(outState);
-        outState.putBoolean(KEY_INDEX, mIsAnswerShown);
+        outState.putBoolean(KEY_ANSWER_WAS_SHOWN, mIsAnswerShown);
     }
 }

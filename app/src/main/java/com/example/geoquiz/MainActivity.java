@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private int mAnsweredQuestions = 0;
     private boolean mQuizCompleted = false;
     private static final int REQUEST_CODE_CHEAT = 0;
+    private static final String KEY_CHEATED = "cheated";
 
 
 
@@ -51,7 +52,8 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         if (savedInstanceState != null) {
             mCurrentIndex = savedInstanceState.getInt(KEY_INDEX, 0);
-
+            boolean cheated = savedInstanceState.getBoolean(KEY_CHEATED, false);
+            mQuestionBank[mCurrentIndex].setCheatedOn(cheated);
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -210,6 +212,7 @@ public class MainActivity extends AppCompatActivity {
         super.onSaveInstanceState(savedInstanceState);
         Log.i(TAG, "onSaveInstanceState");
         savedInstanceState.putInt(KEY_INDEX, mCurrentIndex);
+        savedInstanceState.putBoolean(KEY_CHEATED, mQuestionBank[mCurrentIndex].hasCheatedOn());
     }
 
     @Override
