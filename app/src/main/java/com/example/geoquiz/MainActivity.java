@@ -24,6 +24,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ImageButton mPrevButton;
     private TextView mQuestionTextView;
+    private TextView mCheatTokensTextView;
     private Question[] mQuestionBank = new Question[]{
             new Question(R.string.question_australia, true),
             new Question(R.string.question_oceans, true),
@@ -41,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean mQuizCompleted = false;
     private static final int REQUEST_CODE_CHEAT = 0;
     private static final String KEY_CHEATED = "cheated";
+    private static final String KEY_CHEATS_USED = "com.example.geoquiz.cheats_used";
+    private int mCheatsUsed = 0;
 
 
 
@@ -54,6 +57,7 @@ public class MainActivity extends AppCompatActivity {
             mCurrentIndex = savedInstanceState.getInt(KEY_INDEX, 0);
             boolean cheated = savedInstanceState.getBoolean(KEY_CHEATED, false);
             mQuestionBank[mCurrentIndex].setCheatedOn(cheated);
+            mCheatsUsed = savedInstanceState.getInt(KEY_CHEATS_USED, 0);
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -69,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
                 updateQuestion();
             }
         });
+
+        mCheatTokensTextView = (TextView) findViewById(R.id.cheat_tokens_text_view);
 
 
         mTrueButton = (Button) findViewById(R.id.true_button);
@@ -116,6 +122,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         updateQuestion();
+        updateCheatTokens();
     }
 
     private void updateQuestion() {
@@ -129,6 +136,14 @@ public class MainActivity extends AppCompatActivity {
         } else {
             mTrueButton.setEnabled(false);
             mFalseButton.setEnabled(false);
+        }
+    }
+
+    private void updateCheatTokens() {
+        int cheatsRemaining = 3 - mCheatsUsed;
+        mCheatTokensTextView.setText(getString(R.string.cheat_tokens_remaining, cheatsRemaining));
+        if (cheatsRemaining <= 0) {
+            mCheatButton.setEnabled(false);
         }
     }
 
@@ -184,6 +199,8 @@ public class MainActivity extends AppCompatActivity {
             boolean cheated = CheatActivity.wasAnswerShown(data);
             if (cheated) {
                 mQuestionBank[mCurrentIndex].setCheatedOn(true);
+                mCheatsUsed++;
+                updateCheatTokens();
             }
 
         }
@@ -213,6 +230,7 @@ public class MainActivity extends AppCompatActivity {
         Log.i(TAG, "onSaveInstanceState");
         savedInstanceState.putInt(KEY_INDEX, mCurrentIndex);
         savedInstanceState.putBoolean(KEY_CHEATED, mQuestionBank[mCurrentIndex].hasCheatedOn());
+        savedInstanceState.putInt(KEY_CHEATS_USED, mCheatsUsed);
     }
 
     @Override
