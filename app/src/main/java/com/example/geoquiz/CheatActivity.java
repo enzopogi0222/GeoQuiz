@@ -28,6 +28,7 @@ public class CheatActivity extends AppCompatActivity {
     private boolean mIsAnswerShown;
     private TextView mAnswerTextView;
     private Button mShowAnswerButton;
+    private TextView mApiLevelTextView;
 
 
     public static boolean wasAnswerShown(Intent result) {
@@ -48,6 +49,9 @@ public class CheatActivity extends AppCompatActivity {
 
         mAnswerTextView = (TextView) findViewById(R.id.answer_text_view);
         mShowAnswerButton = (Button) findViewById(R.id.show_answer_button);
+        mApiLevelTextView = (TextView) findViewById(R.id.api_level_text_view);
+
+        mApiLevelTextView.setText("API Level " + Build.VERSION.SDK_INT);
 
         if (savedInstanceState != null) {
             mIsAnswerShown = savedInstanceState.getBoolean(KEY_ANSWER_WAS_SHOWN, false);
@@ -72,24 +76,24 @@ public class CheatActivity extends AppCompatActivity {
                 mIsAnswerShown = true;
                 setAnswerShownResult(true);
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                int cx = mShowAnswerButton.getWidth() / 2;
-                int cy = mShowAnswerButton.getHeight() / 2;
-                float radius = mShowAnswerButton.getWidth();
-                Animator anim = ViewAnimationUtils
-                        .createCircularReveal(mShowAnswerButton, cx, cy, radius, 0);
-                anim.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        super.onAnimationEnd(animation);
-                        mShowAnswerButton.setVisibility(View.INVISIBLE);
-                    }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    int cx = mShowAnswerButton.getWidth() / 2;
+                    int cy = mShowAnswerButton.getHeight() / 2;
+                    float radius = mShowAnswerButton.getWidth();
+                    Animator anim = ViewAnimationUtils
+                            .createCircularReveal(mShowAnswerButton, cx, cy, radius, 0);
+                    anim.addListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            super.onAnimationEnd(animation);
+                            mShowAnswerButton.setVisibility(View.INVISIBLE);
+                        }
 
-                });
-                anim.start();
-            } else {
-                mShowAnswerButton.setVisibility(View.INVISIBLE);
-            }
+                    });
+                    anim.start();
+                } else {
+                    mShowAnswerButton.setVisibility(View.INVISIBLE);
+                }
             }
         });
     }
